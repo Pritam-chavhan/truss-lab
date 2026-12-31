@@ -105,7 +105,7 @@ export function drawArrow(ctx, p, fx, fy, color, maxLen = 60, ref = 100) {
   return tail;
 }
 
-export function drawTruck(ctx, v, frontX, axles, deckY) {
+export function drawTruck(ctx, v, frontX, axles, deckY, extraRot = 0) {
   // body drawn in world units so it scales with the bridge
   const back = frontX - Math.max(...axles.map((a) => a.offset)) - 1.2;
   const front = frontX + 1.0;
@@ -117,7 +117,7 @@ export function drawTruck(ctx, v, frontX, axles, deckY) {
   const s = v.scale;
   ctx.save();
   ctx.translate(pb.x, pb.y);
-  ctx.rotate(ang);
+  ctx.rotate(ang + extraRot);
   const wheel = Math.max(4, 0.45 * s);
   const bodyH = 2.4 * s, cabL = 1.9 * s;
   ctx.fillStyle = '#e8eef5';
