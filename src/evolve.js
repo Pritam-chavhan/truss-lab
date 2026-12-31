@@ -120,6 +120,7 @@ export function evaluate(gs, g, truckFactor = 1) {
     const r = solve({ ...model, loads: axleLoads(model.nodes, gs.deck, x, vehicle) });
     if (!r.ok) return { fitness: 5e6 + cost, cost, ok: false, util: Infinity, model };
     for (const c of checkMembers(model, r)) if (c.util > util) util = c.util;
+    if (util > 3) break; // already far past capacity: no need to probe further
   }
   const over = Math.max(0, util - 0.92); // margin for truck positions between probes
   const fitness = cost * (1 + 8 * over) + (over > 0 ? 2e4 * over + 5e3 : 0);
