@@ -461,8 +461,8 @@ function levelBase() {
 
 function stepEvolution() {
   const ai = state.ai;
-  const t0 = performance.now();
-  while (performance.now() - t0 < 14 && ai.evo.generation < MAX_GENERATIONS) ai.evo.step();
+  // one generation per frame, so you can watch the design improve
+  if (ai.evo.generation < MAX_GENERATIONS) ai.evo.step();
   const best = ai.evo.best;
   ai.best = { model: best.model, deck: ai.deck, cost: best.cost, ok: best.ok, util: best.util };
   if (state.showing === 'ai' && state.phase === 'static') analyse();
