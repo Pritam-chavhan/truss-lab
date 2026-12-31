@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Truss Lab · draw a bridge, load it, break it</title>
+  <meta name="description" content="Interactive 2D bridge truss analyzer in the browser: direct stiffness method, live force heat map, moving truck loads and progressive collapse." />
+  <meta property="og:title" content="Truss Lab" />
+  <meta property="og:description" content="Draw a bridge, drive a truck over it, then break it. A structural analysis engine in plain JavaScript." />
+  <meta property="og:image" content="docs/og.png" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 24h28M4 24l6-12 6 12 6-12 6 12M10 12h12' stroke='%23f5a524' stroke-width='2.5' fill='none' stroke-linejoin='round'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24h28M4 24l6-12 6 12 6-12 6 12M10 12h12" /></svg>
+      <div>
+        <h1>Truss Lab</h1>
+        <p>Draw a bridge. Load it. Break it.</p>
+      </div>
+    </div>
+    <nav class="tools" id="tools" aria-label="Edit tools">
+      <button data-tool="move" class="on" title="Drag joints (1)">Move</button>
+      <button data-tool="node" title="Add joint (2)">Joint</button>
+      <button data-tool="member" title="Add member (3)">Member</button>
+      <button data-tool="support" title="Cycle support (4)">Support</button>
+      <button data-tool="load" title="Cycle load (5)">Load</button>
+      <button data-tool="erase" title="Delete (6)">Erase</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="stage">
+      <canvas id="canvas" aria-label="Truss drawing"></canvas>
+      <div class="banner" id="banner" hidden></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="legend">
+        <span class="sw comp"></span>Compression
+        <span class="bar"></span>
+        <span class="sw tens"></span>Tension
+      </div>
+      <div class="hint" id="hint">Drag any joint. The bridge re-solves as you move it.</div>
+    </section>
+
+    <aside class="panel">
+      <div class="group">
+        <h2>Bridge</h2>
+        <div class="presets" id="presets">
+          <button data-preset="pratt" class="on">Pratt</button>
+          <button data-preset="howe">Howe</button>
+          <button data-preset="warren">Warren</button>
+          <button data-preset="bowstring">Bowstring</button>
+        </div>
+        <label>Span <output id="spanOut"></output><input id="span" type="range" min="12" max="60" step="2" value="24" /></label>
+        <label>Panels <output id="panelsOut"></output><input id="panels" type="range" min="2" max="14" step="2" value="6" /></label>
+        <label>Depth <output id="heightOut"></output><input id="height" type="range" min="1.5" max="9" step="0.5" value="4" /></label>
+        <label>Deck load per panel <output id="loadOut"></output><input id="load" type="range" min="0" max="300" step="10" value="50" /></label>
+      </div>
+
+      <div class="group">
+        <h2>Experiments</h2>
+        <div class="actions">
+          <button id="truck" class="primary">Drive a truck</button>
+          <button id="break" class="danger">Break it</button>
+        </div>
+        <label>Deflection scale <output id="scaleOut"></output><input id="scale" type="range" min="0" max="400" step="10" value="120" /></label>
+        <label class="check"><input id="breathe" type="checkbox" checked /> Animate deflection</label>
+      </div>
+
+      <div class="group stats" id="stats"></div>
+
+      <div class="group small">
+        <button id="share">Copy share link</button>
+        <button id="export">Export JSON</button>
+        <button id="reset">Reset</button>
+      </div>
+      <footer>
+        Direct stiffness method, Euler buckling and progressive collapse in plain JavaScript.
+        <a href="https://github.com/Pritam-chavhan/truss-lab">Source on GitHub</a>
+      </footer>
+    </aside>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
