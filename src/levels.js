@@ -52,6 +52,7 @@ export const LEVELS = [
     supports: [{ node: 7, x: true, y: true }, { node: 8, x: true, y: true }],
     truck: 1,
     budget: 9000,
+    ai: { above: false, below: true, maxDown: 4.8 },
   },
 ];
 
