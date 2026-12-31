@@ -118,8 +118,8 @@ export function drawTruck(ctx, v, frontX, axles, deckY, extraRot = 0) {
   ctx.save();
   ctx.translate(pb.x, pb.y);
   ctx.rotate(ang + extraRot);
-  const wheel = Math.max(4, 0.45 * s);
-  const bodyH = 2.4 * s, cabL = 1.9 * s;
+  const wheel = Math.max(3, 0.32 * s);
+  const bodyH = 1.7 * s, cabL = 1.5 * s;
   ctx.fillStyle = '#e8eef5';
   ctx.strokeStyle = '#0b0f14';
   ctx.lineWidth = 1.5;
