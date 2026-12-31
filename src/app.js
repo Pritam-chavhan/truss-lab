@@ -8,6 +8,7 @@ import { encodeModel, decodeModel } from './share.js';
 import { memberRole } from './roles.js';
 import { LEVELS, levelModel, bridgeCost, stars } from './levels.js';
 import { scaledTruck } from './crossing.js';
+import { SOLUTIONS } from './solutions.js';
 import { groundStructure, createEvolution } from './evolve.js';
 import { drawChart } from './chart.js';
 import * as R from './render.js';
@@ -38,7 +39,23 @@ const state = {
   fall: null,
   sparks: [],
   time: 0,
+  undo: [],
 };
+
+function remember() {
+  const p = state.player;
+  state.undo.push(JSON.stringify({ model: p.model, deck: p.deck }));
+  if (state.undo.length > 100) state.undo.shift();
+}
+
+function undo() {
+  const last = state.undo.pop();
+  if (!last) return;
+  state.player = JSON.parse(last);
+  state.showing = 'you';
+  state.pending = null;
+  afterModelChange();
+}
 
 const shown = () => (state.showing === 'ai' && state.ai?.best ? state.ai.best : state.player);
 const model = () => shown().model;
@@ -53,6 +70,7 @@ function loadLevel(i) {
   state.level = i;
   const { model: m, deck: d } = levelModel(LEVELS[i]);
   state.player = { model: m, deck: d };
+  state.undo = [];
   resetAI();
   afterModelChange(true);
 }
@@ -171,6 +189,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const m = model();
   const n = hitNode(sp, m.nodes);
   const k = n < 0 ? hitMember(sp, m.nodes) : -1;
+  remember();
 
   switch (state.tool) {
     case 'move':
@@ -731,6 +750,17 @@ document.querySelectorAll('#tools button').forEach((b) => b.addEventListener('cl
 function showYou() { state.showing = 'you'; $('viewToggle').textContent = 'Show AI bridge'; stopPhase(); analyse(); updatePanel(); }
 function showAI() { state.showing = 'ai'; $('viewToggle').textContent = 'Show my bridge'; stopPhase(); analyse(); updatePanel(); }
 
+$('undo').addEventListener('click', undo);
+$('textbook').addEventListener('click', () => {
+  if (state.mode !== 'challenge') return;
+  remember();
+  const lv = LEVELS[state.level];
+  const base = levelModel(lv);
+  state.player = { model: SOLUTIONS[lv.id](base.model), deck: base.deck };
+  state.player.model.nodes.forEach((n, i) => { if (i < lv.nodes.length) n.locked = true; });
+  showYou();
+  banner(`Loaded a textbook design for $${fmt(bridgeCost(state.player.model), 0)}. Can you trim it, or let the AI beat it?`);
+});
 $('viewToggle').addEventListener('click', () => (state.showing === 'ai' ? showYou() : showAI()));
 $('evolve').addEventListener('click', () => { toggleEvolution(); updatePanel(); });
 $('truck').addEventListener('click', () => { startTruck(); updatePanel(); });
@@ -766,6 +796,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'b') { startBreak(); updatePanel(); }
   if (e.key === 'a') { toggleEvolution(); updatePanel(); }
   if (e.key === 'Escape') state.pending = null;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
 });
 window.addEventListener('resize', resize);
 
