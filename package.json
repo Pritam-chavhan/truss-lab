@@ -1,0 +1,12 @@
+{
+  "name": "truss-lab",
+  "version": "0.1.0",
+  "description": "Browser-based 2D bridge truss analyzer using the direct stiffness method.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "node scripts/serve.mjs"
+  },
+  "license": "MIT",
+  "author": "Pritam Chavhan"
+}
