@@ -510,8 +510,9 @@ function viewNodes() {
   const pts = m.nodes.slice();
   if (state.mode === 'challenge') {
     const xs = pts.map((p) => p.x);
-    const minY = Math.min(...pts.map((p) => p.y));
-    pts.push({ x: Math.min(...xs), y: Math.max(6, minY + 10) }, { x: Math.max(...xs), y: Math.min(-2, minY) });
+    const ys = pts.map((p) => p.y);
+    // leave room above the road to build, and a little below it
+    pts.push({ x: Math.min(...xs), y: Math.max(...ys) + 6 }, { x: Math.max(...xs), y: Math.min(...ys) - 2.5 });
   }
   return pts.length ? pts : [{ x: 0, y: 0 }, { x: 10, y: 5 }];
 }
