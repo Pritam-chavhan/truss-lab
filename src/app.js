@@ -255,7 +255,7 @@ function startTruck() {
 
 function stepTruck(dt) {
   const t = state.truck;
-  t.x += dt * Math.max(4, (t.end - t.x) * 0 + 7);
+  t.x += dt * 7; // about 25 km/h
   const live = axleLoads(state.model.nodes, state.deck, t.x, TRUCK);
   const loads = mergeLoads(state.model.loads, live);
   const r = analyse(loads);
