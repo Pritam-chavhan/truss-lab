@@ -4,7 +4,7 @@
   "description": "Browser-based 2D bridge truss analyzer using the direct stiffness method.",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "start": "node scripts/serve.mjs"
   },
   "license": "MIT",
