@@ -478,7 +478,7 @@ function stepEvolution() {
   if (ai.evo.generation < MAX_GENERATIONS) ai.evo.step();
   const best = ai.evo.best;
   ai.best = { model: best.model, deck: ai.deck, cost: best.cost, ok: best.ok, util: best.util };
-  if (state.showing === 'ai' && state.phase === 'static') analyse();
+  if (state.showing === 'ai' && state.phase === 'static') { analyse(); updatePanel(); }
   updateAIStats();
   if (ai.evo.generation >= MAX_GENERATIONS) { ai.running = false; finishEvolution(); }
 }
