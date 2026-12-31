@@ -651,6 +651,7 @@ function updatePanel() {
   }
 
   const r = state.result;
+  describeCanvas(r);
   const el = $('stats');
   const det = r?.determinacy;
   const detText = det ? `m ${det.m} + r ${det.r} ${det.degree === 0 ? '=' : det.degree > 0 ? '>' : '<'} 2j ${2 * det.j}` : '';
@@ -675,6 +676,22 @@ function updatePanel() {
     <div class="stat wide"><span>Method</span>Direct stiffness, steel E = 200 GPa, A = 50 cm², fy = 250 MPa, Euler buckling of a tube section</div>`;
 }
 
+// A text version of the drawing for screen readers.
+function describeCanvas(r) {
+  const m = model();
+  const beams = m.members.filter((x) => !x.road).length;
+  const who = state.showing === 'ai' ? "The AI's bridge" : 'Your bridge';
+  let text = `${who}: ${beams} beam${beams === 1 ? '' : 's'}`;
+  if (state.mode === 'challenge') text += `, costing $${fmt(bridgeCost(m), 0)} of a $${fmt(LEVELS[state.level].budget, 0)} budget`;
+  if (!r || !r.ok) text += '. It is not stable yet and would fold.';
+  else {
+    const ff = firstFailure(state.checks);
+    text += ff.member >= 0 ? `. With the truck in the middle, the hardest-working beam is at ${fmt(ff.util * 100, 0)}% of its strength.` : '.';
+  }
+  canvas.setAttribute('aria-label', text);
+  $('summary').textContent = text;
+}
+
 function setHint() {
   const hints = {
     move: 'Drag any joint you added. The bridge re-solves as you move it.',
@@ -692,7 +709,7 @@ function setHint() {
 function renderLevels() {
   const box = $('levels');
   const best = JSON.parse(localStorage.getItem('truss-lab-best') || '{}');
-  box.innerHTML = LEVELS.map((lv, i) => `<button data-level="${i}" class="${state.mode === 'challenge' && i === state.level ? 'on' : ''}" title="${lv.title}">${i + 1}<small>${'★'.repeat(best[lv.id]?.stars || 0)}</small></button>`).join('');
+  box.innerHTML = LEVELS.map((lv, i) => `<button data-level="${i}" class="${state.mode === 'challenge' && i === state.level ? 'on' : ''}" title="${lv.title}" aria-label="Level ${i + 1}: ${lv.title}${best[lv.id] ? ', ' + best[lv.id].stars + ' stars' : ''}"${state.mode === 'challenge' && i === state.level ? ' aria-current="true"' : ''}>${i + 1}<small>${'★'.repeat(best[lv.id]?.stars || 0)}</small></button>`).join('');
   box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { loadLevel(Number(b.dataset.level)); renderLevels(); }));
 }
 
@@ -741,7 +758,7 @@ $('scale').addEventListener('input', syncOutputs);
 function setTool(tool) {
   state.tool = tool;
   state.pending = null;
-  document.querySelectorAll('#tools button').forEach((b) => b.classList.toggle('on', b.dataset.tool === tool));
+  document.querySelectorAll('#tools button').forEach((b) => { b.classList.toggle('on', b.dataset.tool === tool); b.setAttribute('aria-pressed', String(b.dataset.tool === tool)); });
   if (state.showing === 'ai') showYou();
   setHint();
 }
@@ -825,6 +842,7 @@ function frame(now) {
 
 syncOutputs();
 resize();
+document.querySelectorAll('#tools button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === state.tool)));
 const shared = decodeModel(location.hash.slice(1));
 if (shared) { state.mode = 'sandbox'; state.player = shared; resetAI(); afterModelChange(true); }
 else loadLevel(0);

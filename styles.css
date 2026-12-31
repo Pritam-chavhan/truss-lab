@@ -119,3 +119,8 @@ details[open] summary { margin-bottom: 12px; }
 body.challenge .sandbox-only { display: none; }
 button.link { background: none; border: 0; padding: 8px 0 0; color: var(--muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
 button.link:hover { color: var(--amber); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.keys { display: block; margin-bottom: 6px; color: #6b7484; }
+@media (prefers-reduced-motion: reduce) { .meter div { transition: none; } }

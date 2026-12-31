@@ -35,8 +35,8 @@
 
   <main>
     <section class="stage">
-      <canvas id="canvas" aria-label="Truss drawing"></canvas>
-      <div class="banner" id="banner" hidden></div>
+      <canvas id="canvas" role="img" aria-label="Bridge drawing"></canvas>
+      <div class="banner" id="banner" role="status" aria-live="polite" hidden></div>
       <div class="tip" id="tip" hidden></div>
       <div class="legend">
         <span class="sw comp"></span>Squeezed
@@ -71,6 +71,7 @@
           <div class="levels" id="levels"></div>
           <h3 id="levelTitle"></h3>
           <p class="muted" id="levelBlurb"></p>
+          <p class="sr-only" id="summary" aria-live="polite"></p>
           <div class="budget"><span>Your bridge</span><strong id="cost">$0</strong><span>Budget</span><strong id="budget">$0</strong></div>
           <div class="meter"><div id="costBar"></div></div>
           <button id="textbook" class="link">Stuck? Load a textbook design</button>
@@ -124,6 +125,7 @@
         <button id="reset">Reset</button>
       </div>
       <footer>
+        <span class="keys">Keys: 1-6 tools · T truck · B break · A AI · Ctrl+Z undo · Esc lift pen</span>
         Physics: direct stiffness method with yield and buckling checks. AI: a genetic algorithm over a ground structure. Plain JavaScript, no libraries.
         <a href="https://github.com/Pritam-chavhan/truss-lab">Source on GitHub</a>
       </footer>
