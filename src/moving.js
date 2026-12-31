@@ -24,7 +24,7 @@ export function axleLoads(nodes, deck, frontX, vehicle = TRUCK) {
   return [...loads].map(([node, fy]) => ({ node, fx: 0, fy }));
 }
 
-function add(map, node, fy) { map.set(node, (map.get(node) || 0) + fy); }
+function add(map, node, fy) { if (fy === 0) return; map.set(node, (map.get(node) || 0) + fy); }
 
 export function vehicleLength(vehicle = TRUCK) {
   return Math.max(...vehicle.map((a) => a.offset));
