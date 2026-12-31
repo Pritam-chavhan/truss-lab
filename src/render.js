@@ -14,7 +14,7 @@ export function forceColor(t) {
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
-export function fitView(nodes, width, height, pad = 70) {
+export function fitView(nodes, width, height, pad = Math.min(70, width * 0.06)) {
   const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs);
   const minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -23,7 +23,7 @@ export function fitView(nodes, width, height, pad = 70) {
   return {
     scale,
     ox: width / 2 - ((minX + maxX) / 2) * scale,
-    oy: height * 0.56 + ((minY + maxY) / 2) * scale,
+    oy: height * 0.52 + ((minY + maxY) / 2) * scale,
   };
 }
 

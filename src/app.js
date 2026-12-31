@@ -553,8 +553,9 @@ function viewNodes() {
   if (state.mode === 'challenge') {
     const xs = pts.map((p) => p.x);
     const ys = pts.map((p) => p.y);
-    // leave room above the road to build, and a little below it
-    pts.push({ x: Math.min(...xs), y: Math.max(...ys) + 6 }, { x: Math.max(...xs), y: Math.min(...ys) - 2.5 });
+    // leave room above the road to build, a little below it, and room on the
+    // left so the truck is on screen as it drives onto the bridge
+    pts.push({ x: Math.min(...xs) - 3, y: Math.max(...ys) + 5.5 }, { x: Math.max(...xs) + 1, y: Math.min(...ys) - 2.5 });
   }
   return pts.length ? pts : [{ x: 0, y: 0 }, { x: 10, y: 5 }];
 }
