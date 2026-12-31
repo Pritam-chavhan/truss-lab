@@ -346,11 +346,21 @@ function succeedCrossing(peak) {
     banner(cost <= lv.budget
       ? `${who} held! Cost <b>$${fmt(cost, 0)}</b> of $${fmt(lv.budget, 0)} · ${'★'.repeat(s)}${'☆'.repeat(3 - s)}.${ai}`
       : `${who} held, but it cost <b>$${fmt(cost, 0)}</b>, over the $${fmt(lv.budget, 0)} budget. Try fewer or shorter beams.`, cost > lv.budget);
+    offerNextLevel(cost <= lv.budget && state.showing === 'you');
   } else {
     banner(`Safe crossing. The hardest-working beam reached <b>${fmt(peak * 100, 0)}%</b> of its strength.`);
   }
   renderLevels();
   updatePanel();
+}
+
+// After a win, a one-tap way on to the next level (or back to the start).
+function offerNextLevel(won) {
+  if (!won) return;
+  const last = state.level === LEVELS.length - 1;
+  const el = $('banner');
+  el.insertAdjacentHTML('beforeend', `<div class="banner-actions"><button id="nextLevel" class="primary">${last ? 'Play again from level 1' : `Next: ${LEVELS[state.level + 1].title}`}</button></div>`);
+  $('nextLevel').addEventListener('click', () => { loadLevel(last ? 0 : state.level + 1); renderLevels(); });
 }
 
 function failCrossing(member, mode) {

@@ -124,3 +124,5 @@ button.link:hover { color: var(--amber); }
 button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .keys { display: block; margin-bottom: 6px; color: #6b7484; }
 @media (prefers-reduced-motion: reduce) { .meter div { transition: none; } }
+.banner-actions { margin-top: 10px; }
+.banner-actions button { padding: 7px 14px; }
