@@ -27,6 +27,8 @@ Truss Lab is my answer to both: a game you understand in seconds, sitting on top
 2. **Test.** Press **Send the truck**. Beams glow orange when squeezed and blue when stretched, and thicken as they work harder. Push one past its strength and the bridge collapses, truck and all.
 3. **Race.** Press **Let the AI design** and watch a genetic algorithm evolve its own bridge for the same level, generation by generation, while the cost curve falls towards and below the budget. Then send the truck over *its* bridge.
 
+Stuck? **Load a textbook design** and try to trim it, **Undo** with Ctrl+Z, and when a bridge holds within budget, **Next level** takes you on. Keyboard: 1-6 pick tools, T sends the truck, B breaks it, A starts the AI.
+
 There are five challenge levels (a short gap, a river, a heavy load, a middle pier, and a gorge with no supports at road level), a free-form **Sandbox** with parametric Pratt, Howe, Warren and bowstring trusses, a **Break it** mode that piles on load until the structure progressively collapses, and an optional **Engineer view** with forces, stresses, safety factor and static determinacy.
 
 ## How the AI works
@@ -71,6 +73,7 @@ The solver is tested against hand calculations: method of joints, method of sect
 - **No dependencies, no build step.** The whole app is static files and ES modules. It loads instantly, deploys anywhere, and every line of the solver and the optimiser is readable in the repo. The cost is writing my own linear algebra, which for systems of a few hundred unknowns is the right call.
 - **The AI plays by the player's rules.** Same joints, same price list, same physics, same truck. That makes the race fair and the comparison meaningful.
 - **Watchable, not just fast.** In the browser the GA runs one generation per frame, so a run takes a few seconds and you see the design improve. The benchmark script runs it flat out.
+- **Accessible by default.** Tools announce their state, the canvas carries a live text description of the bridge (beams, cost, hardest-working beam), results are read out through a live region, and every action has a keyboard shortcut.
 - **Honest physics simplifications.** Pin joints, linear elasticity, one section size for every member, no self-weight. Each is a deliberate scope cut, listed here rather than hidden.
 
 ## What I'd build next
@@ -87,7 +90,7 @@ The solver is tested against hand calculations: method of joints, method of sect
 git clone https://github.com/Pritam-chavhan/truss-lab
 cd truss-lab
 npm start            # http://localhost:5173, zero dependencies
-npm test             # 51 tests, Node's built-in test runner
+npm test             # 55 tests, Node's built-in test runner
 node scripts/benchmark.mjs 300 3
 ```
 
@@ -104,7 +107,9 @@ src/collapse.js    progressive collapse
 src/physics.js     Verlet collapse animation
 src/presets.js     Pratt, Howe, Warren, bowstring generators
 src/app.js         UI, interaction, game flow
-tests/             solver, presets, design, moving loads, GA, levels, collapse, physics
+src/share.js       share links: the whole bridge in the URL
+scripts/benchmark.mjs  GA vs textbook trusses, every level
+tests/             solver, presets, design, moving loads, GA, levels, collapse, physics, share links
 ```
 
 ---
