@@ -94,12 +94,23 @@ function previewLoads(m = model(), d = deck()) {
   return axleLoads(m.nodes, d, mid, vehicle);
 }
 
-function analyse(loads = previewLoads(), members = model().members) {
+function analyse(loads, members = model().members) {
+  const preview = loads === undefined;
+  if (preview) loads = previewLoads();
   const m = { ...model(), loads, members };
   const r = solve(m);
   state.result = r;
   state.checks = r.ok ? checkMembers(m, r) : [];
+  // the preview sets the bending scale; tests then show bending grow against it
+  if (preview) state.refDisp = r.ok ? r.maxDisp : 0;
   return r;
+}
+
+function spanLength() {
+  const d = deck(), n = model().nodes;
+  if (d.length > 1) return Math.abs(n[d.at(-1)].x - n[d[0]].x);
+  const xs = n.map((p) => p.x);
+  return Math.max(...xs) - Math.min(...xs) || 10;
 }
 
 // ---------- geometry helpers ----------
@@ -112,7 +123,9 @@ function displayedPositions(factor) {
 }
 
 function deflectionFactor() {
-  const base = Number($('scale').value);
+  // scale so the preview's largest movement shows as ~3.5% of the span
+  const auto = state.refDisp > 1e-9 ? (spanLength() * 0.035) / state.refDisp : 0;
+  const base = (Number($('scale').value) / 100) * auto;
   if (state.phase !== 'static' || !$('breathe').checked) return base;
   return base * (0.72 + 0.28 * Math.sin(state.time * 2.4));
 }
@@ -625,10 +638,12 @@ function updatePanel() {
   if (!r || !r.ok) {
     el.innerHTML = `<div class="stat wide"><span>Status</span><strong class="c">${r?.reason === 'mechanism' ? 'Unstable: it would fold' : 'Invalid model'}</strong></div>
       <div class="stat wide"><span>${detText}</span>${(r?.errors || []).join('<br>')}</div>`;
-    if (state.phase === 'static' && state.showing === 'you') $('hint').textContent = state.mode === 'challenge' ? 'Not stable yet: it would fold under the truck. Add beams that form triangles.' : 'This shape is a mechanism. Add members or supports.';
+    if (state.showing === 'ai') $('hint').textContent = 'The AI is still searching for a design that holds.';
+    else if (state.phase === 'static') $('hint').textContent = state.mode === 'challenge' ? 'Not stable yet: it would fold under the truck. Add beams that form triangles.' : 'This shape is a mechanism. Add members or supports.';
     return;
   }
   if (state.phase === 'static' && state.showing === 'you') setHint();
+  if (state.showing === 'ai') $('hint').textContent = 'You are looking at the AI\'s bridge. Send the truck over it, or press Show my bridge to keep building.';
   const maxT = Math.max(0, ...r.forces), maxC = Math.min(0, ...r.forces);
   const ff = firstFailure(state.checks);
   el.innerHTML = `
@@ -673,7 +688,7 @@ function syncOutputs() {
   $('panelsOut').textContent = $('panels').value;
   $('heightOut').textContent = `${$('height').value} m`;
   $('loadOut').textContent = `${$('load').value} kN`;
-  $('scaleOut').textContent = `×${$('scale').value}`;
+  $('scaleOut').textContent = `${$('scale').value}%`;
 }
 
 const fmt = (x, d) => Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
